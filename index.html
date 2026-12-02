@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --green: #22c55e;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"], select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:hover { background: var(--accent-hover); }
+    button:active { transform: scale(0.98); }
+
+    button.secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+    button.secondary:hover { background: #475569; }
+
+    button.green {
+      background: var(--green);
+      color: #052e16;
+    }
+    button.green:hover { background: #16a34a; color: white; }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .tag button {
+      background: none;
+      color: var(--muted);
+      padding: 0 4px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+    .tag button:hover { color: var(--accent); background: none; }
+
+    .rule-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .rule-badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      margin-right: 8px;
+      text-transform: uppercase;
+    }
+    .badge-fixed { background: #1d4ed8; color: #dbeafe; }
+    .badge-excl { background: #991b1b; color: #fee2e2; }
+
+    .error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--accent);
+      color: #fca5a5;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .share-box {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .share-url {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .name-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .name-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 16px 12px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .name-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .reveal-box {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .target-name {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--green);
+      margin: 18px 0;
+      padding: 18px;
+      background: var(--bg);
+      border: 2px dashed var(--green);
+      border-radius: 12px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="pageTitle">Secret Santa</h1>
+      <p class="subtitle" id="pageSubtitle">Set up your group, constraints, and share one link with everyone.</p>
+    </header>
+
+    <main id="organizerView">
+      <div class="card">
+        <h2>1. Event Title (Optional)</h2>
+        <div class="row">
+          <input type="text" id="eventTitleInput" placeholder="e.g., Friends Secret Santa 2026" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Participants <span id="countBadge" style="color:var(--muted);font-size:0.9rem;">0 people</span></h2>
+        <div class="row">
+          <input type="text" id="nameInput" placeholder="Enter a friend's name..." />
+          <button type="button" id="addPersonBtn">Add</button>
+        </div>
+        <div class="tag-list" id="participantsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>3. Rules &amp; Constraints</h2>
+        <p class="subtitle" style="margin-bottom:12px;">Add fixed pairs or people who shouldn't be matched together.</p>
+        <div class="row">
+          <select id="rulePersonA"></select>
+          <select id="ruleType">
+            <option value="fixed">MUST give to</option>
+            <option value="exclude_both">CANNOT match (both ways)</option>
+            <option value="exclude_one">CANNOT give to (one way)</option>
+          </select>
+          <select id="rulePersonB"></select>
+          <button type="button" class="secondary" id="addRuleBtn">Add Rule</button>
+        </div>
+        <div id="rulesList"></div>
+      </div>
+
+      <div class="card">
+        <h2>4. Generate Group Link</h2>
+        <button type="button" class="green" style="width:100%; padding:14px; font-size:1.05rem;" id="generateBtn">
+          Generate Single Link for Everyone
+        </button>
+        <div class="error" id="errorBox"></div>
+
+        <div class="share-box" id="shareBox">
+          <p style="margin-bottom:8px; font-size:0.9rem; color:var(--muted);">
+            Send this single link to your group chat. Each person will tap their own name to reveal their match:
+          </p>
+          <input type="text" class="share-url" id="shareUrlInput" readonly />
+          <div class="row">
+            <button type="button" id="copyLinkBtn" style="flex:1;">Copy Link</button>
+            <button type="button" class="secondary" id="previewLinkBtn">Open Link</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <main id="participantView" class="hidden">
+      <div class="card" id="selectNameStep">
+        <h2>Tap your name to see your match</h2>
+        <p class="subtitle">Please only tap your own name so you don't spoil anyone else's match.</p>
+        <div class="name-grid" id="nameButtonsGrid"></div>
+      </div>
+
+      <div class="card hidden reveal-box" id="confirmStep">
+        <p class="subtitle">Confirmation</p>
+        <h2 style="justify-content:center; font-size:1.5rem; margin:12px 0;" id="confirmPrompt">
+          Are you sure you are ...?
+        </h2>
+        <p class="subtitle" style="margin-bottom:20px;">
+          Don't peek if this isn't you!
+        </p>
+        <div class="row" style="justify-content:center;">
+          <button type="button" class="secondary" id="cancelConfirmBtn">No, go back</button>
+          <button type="button" class="green" id="yesRevealBtn">Yes, show my match</button>
+        </div>
+      </div>
+
+      <div class="card hidden reveal-box" id="resultStep">
+        <p class="subtitle" id="giverLabel">Hey ..., you are buying a gift for:</p>
+        <div class="target-name" id="receiverNameDisplay"></div>
+        <button type="button" class="secondary" id="doneBtn">Hide &amp; Go Back</button>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <a href="#" id="createNewLink" style="color:var(--muted); font-size:0.85rem; text-decoration:underline;">
+          Create a new Secret Santa draw
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let participants = [];
+    let rules = [];
+    let loadedDraw = null;
+    let selectedGiver = null;
+
+    const organizerView = document.getElementById("organizerView");
+    const participantView = document.getElementById("participantView");
+    const eventTitleInput = document.getElementById("eventTitleInput");
+    const nameInput = document.getElementById("nameInput");
+    const addPersonBtn = document.getElementById("addPersonBtn");
+    const participantsList = document.getElementById("participantsList");
+    const countBadge = document.getElementById("countBadge");
+    const rulePersonA = document.getElementById("rulePersonA");
+    const ruleType = document.getElementById("ruleType");
+    const rulePersonB = document.getElementById("rulePersonB");
+    const addRuleBtn = document.getElementById("addRuleBtn");
+    const rulesList = document.getElementById("rulesList");
+    const generateBtn = document.getElementById("generateBtn");
+    const errorBox = document.getElementById("errorBox");
+    const shareBox = document.getElementById("shareBox");
+    const shareUrlInput = document.getElementById("shareUrlInput");
+
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(str) {
+      let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (base64.length % 4) base64 += "=";
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    }
+
+    function addParticipant() {
+      const name = nameInput.value.trim();
+      if (!name) return;
+      if (participants.some(p => p.toLowerCase() === name.toLowerCase())) {
+        showError("That name is already in the list.");
+        return;
+      }
+      hideError();
+      participants.push(name);
+      nameInput.value = "";
+      nameInput.focus();
+      renderOrganizer();
+    }
+
+    function removeParticipant(name) {
+      participants = participants.filter(p => p !== name);
+      rules = rules.filter(r => r.a !== name && r.b !== name);
+      shareBox.style.display = "none";
+      renderOrganizer();
+    }
+
+    function addRule() {
+      if (participants.length < 2) {
+        showError("Add at least 2 participants before adding rules.");
+        return;
+      }
+      const a = rulePersonA.value;
+      const b = rulePersonB.value;
+      const type = ruleType.value;
+
+      if (a === b) {
+        showError("A person cannot be paired with or excluded from themselves.");
+        return;
+      }
+
+      if (type === "fixed") {
+        if (rules.some(r => r.type === "fixed" && r.a === a)) {
+          showError(`${a} already has a fixed target.`);
+          return;
+        }
+        if (rules.some(r => r.type === "fixed" && r.b === b)) {
+          showError(`${b} is already someone else's fixed target.`);
+          return;
+        }
+      }
+
+      hideError();
+      rules.push({ a, b, type });
+      shareBox.style.display = "none";
+      renderOrganizer();
+    }
+
+    function removeRule(index) {
+      rules.splice(index, 1);
+      shareBox.style.display = "none";
+      renderOrganizer();
+    }
+
+    function renderOrganizer() {
+      countBadge.textContent = `${participants.length} ${participants.length === 1 ? "person" : "people"}`;
+
+      participantsList.innerHTML = "";
+      participants.forEach(name => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = name;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.innerHTML = "&times;";
+        delBtn.title = "Remove";
+        delBtn.onclick = () => removeParticipant(name);
+        tag.appendChild(delBtn);
+        participantsList.appendChild(tag);
+      });
+
+      const prevA = rulePersonA.value;
+      const prevB = rulePersonB.value;
+      rulePersonA.innerHTML = "";
+      rulePersonB.innerHTML = "";
+
+      participants.forEach(name => {
+        const optA = new Option(name, name);
+        const optB = new Option(name, name);
+        rulePersonA.add(optA);
+        rulePersonB.add(optB);
+      });
+
+      if (participants.includes(prevA)) rulePersonA.value = prevA;
+      if (participants.includes(prevB)) {
+        rulePersonB.value = prevB;
+      } else if (participants.length > 1) {
+        rulePersonB.selectedIndex = 1;
+      }
+
+      rulesList.innerHTML = "";
+      rules.forEach((rule, idx) => {
+        const div = document.createElement("div");
+        div.className = "rule-item";
+
+        const left = document.createElement("div");
+        const badge = document.createElement("span");
+        badge.className = "rule-badge " + (rule.type === "fixed" ? "badge-fixed" : "badge-excl");
+        badge.textContent = rule.type === "fixed" ? "Fixed" : "Exclude";
+
+        const text = document.createElement("span");
+        if (rule.type === "fixed") {
+          text.textContent = `${rule.a} -> ${rule.b}`;
+        } else if (rule.type === "exclude_both") {
+          text.textContent = `${rule.a} <-> ${rule.b} (both ways)`;
+        } else {
+          text.textContent = `${rule.a} -x-> ${rule.b} (one way)`;
+        }
+
+        left.appendChild(badge);
+        left.appendChild(text);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "secondary";
+        delBtn.style.padding = "4px 10px";
+        delBtn.textContent = "Remove";
+        delBtn.onclick = () => removeRule(idx);
+
+        div.appendChild(left);
+        div.appendChild(delBtn);
+        rulesList.appendChild(div);
+      });
+    }
+
+    function solveSecretSanta(people, ruleList) {
+      if (people.length < 2) return null;
+
+      const allowed = {};
+      const fixedMap = {};
+
+      for (const p of people) {
+        allowed[p] = new Set(people.filter(other => other !== p));
+      }
+
+      for (const r of ruleList) {
+        if (r.type === "exclude_one") {
+          allowed[r.a].delete(r.b);
+        } else if (r.type === "exclude_both") {
+          allowed[r.a].delete(r.b);
+          allowed[r.b].delete(r.a);
+        } else if (r.type === "fixed") {
+          if (fixedMap[r.a] && fixedMap[r.a] !== r.b) return null;
+          fixedMap[r.a] = r.b;
+        }
+      }
+
+      const usedReceivers = new Set();
+      const assignment = {};
+
+      for (const [giver, receiver] of Object.entries(fixedMap)) {
+        if (!allowed[giver].has(receiver)) return null;
+        if (usedReceivers.has(receiver)) return null;
+        assignment[giver] = receiver;
+        usedReceivers.add(receiver);
+      }
+
+      const unassigned = people
+        .filter(p => !(p in assignment))
+        .sort((a, b) => allowed[a].size - allowed[b].size);
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function backtrack(idx) {
+        if (idx === unassigned.length) return true;
+        const giver = unassigned[idx];
+        const candidates = shuffle([...allowed[giver]].filter(r => !usedReceivers.has(r)));
+
+        for (const receiver of candidates) {
+          assignment[giver] = receiver;
+          usedReceivers.add(receiver);
+          if (backtrack(idx + 1)) return true;
+          delete assignment[giver];
+          usedReceivers.delete(receiver);
+        }
+        return false;
+      }
+
+      return backtrack(0) ? assignment : null;
+    }
+
+    function generateLink() {
+      hideError();
+      if (participants.length < 3) {
+        showError("Please add at least 3 participants.");
+        return;
+      }
+
+      const pairs = solveSecretSanta(participants, rules);
+      if (!pairs) {
+        showError("No valid Secret Santa match is possible with these rules. Try removing a conflicting rule.");
+        return;
+      }
+
+      const shuffledNames = [...participants].sort(() => Math.random() - 0.5);
+      const orderedPairs = {};
+      for (const name of shuffledNames) {
+        orderedPairs[name] = pairs[name];
+      }
+
+      const payload = {
+        t: eventTitleInput.value.trim() || "Secret Santa",
+        p: orderedPairs
+      };
+
+      const encoded = encodePayload(payload);
+      const baseUrl = window.location.origin + window.location.pathname;
+      const fullUrl = `${baseUrl}#s=${encoded}`;
+
+      shareUrlInput.value = fullUrl;
+      shareBox.style.display = "block";
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+    }
+
+    function hideError() {
+      errorBox.style.display = "none";
+    }
+
+    function showParticipantMode(data) {
+      loadedDraw = data;
+      organizerView.classList.add("hidden");
+      participantView.classList.remove("hidden");
+
+      document.getElementById("pageTitle").textContent = data.t || "Secret Santa";
+      document.getElementById("pageSubtitle").textContent = "Find out who you are getting a gift for";
+
+      const grid = document.getElementById("nameButtonsGrid");
+      grid.innerHTML = "";
+
+      Object.keys(data.p).forEach(name => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "name-btn";
+        btn.textContent = name;
+        btn.onclick = () => openConfirmStep(name);
+        grid.appendChild(btn);
+      });
+
+      resetParticipantSteps();
+    }
+
+    function resetParticipantSteps() {
+      selectedGiver = null;
+      document.getElementById("selectNameStep").classList.remove("hidden");
+      document.getElementById("confirmStep").classList.add("hidden");
+      document.getElementById("resultStep").classList.add("hidden");
+    }
+
+    function openConfirmStep(name) {
+      selectedGiver = name;
+      document.getElementById("confirmPrompt").textContent = `Are you sure you are ${name}?`;
+      document.getElementById("selectNameStep").classList.add("hidden");
+      document.getElementById("confirmStep").classList.remove("hidden");
+    }
+
+    function revealMatch() {
+      if (!selectedGiver || !loadedDraw) return;
+      const target = loadedDraw.p[selectedGiver];
+      document.getElementById("giverLabel").textContent = `Hey ${selectedGiver}, you are buying a gift for:`;
+      document.getElementById("receiverNameDisplay").textContent = target;
+
+      document.getElementById("confirmStep").classList.add("hidden");
+      document.getElementById("resultStep").classList.remove("hidden");
+    }
+
+    function checkHash() {
+      const hash = window.location.hash;
+      if (hash.startsWith("#s=")) {
+        try {
+          const decoded = decodePayload(hash.slice(3));
+          if (decoded && decoded.p && typeof decoded.p === "object") {
+            showParticipantMode(decoded);
+            return;
+          }
+        } catch (e) {
+          console.error("Invalid link data", e);
+        }
+      }
+      participantView.classList.add("hidden");
+      organizerView.classList.remove("hidden");
+      document.getElementById("pageTitle").textContent = "Secret Santa";
+      document.getElementById("pageSubtitle").textContent = "Set up your group, constraints, and share one link with everyone.";
+    }
+
+    addPersonBtn.addEventListener("click", addParticipant);
+    nameInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") addParticipant();
+    });
+    addRuleBtn.addEventListener("click", addRule);
+    generateBtn.addEventListener("click", generateLink);
+
+    document.getElementById("copyLinkBtn").addEventListener("click", () => {
+      shareUrlInput.select();
+      navigator.clipboard.writeText(shareUrlInput.value);
+      const btn = document.getElementById("copyLinkBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy Link"), 2000);
+    });
+
+    document.getElementById("previewLinkBtn").addEventListener("click", () => {
+      window.location.hash = new URL(shareUrlInput.value).hash;
+    });
+
+    document.getElementById("cancelConfirmBtn").addEventListener("click", resetParticipantSteps);
+    document.getElementById("yesRevealBtn").addEventListener("click", revealMatch);
+    document.getElementById("doneBtn").addEventListener("click", resetParticipantSteps);
+
+    document.getElementById("createNewLink").addEventListener("click", e => {
+      e.preventDefault();
+      history.pushState("", document.title, window.location.pathname + window.location.search);
+      checkHash();
+    });
+
+    window.addEventListener("hashchange", checkHash);
+    renderOrganizer();
+    checkHash();
+  </script>
+</body>
+</html>
